@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commons — Community Skill Sharing</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Karla:wght@400;500;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --board:#EFE6D8;--board-line:#E0D3BC;
+  --card:#FFFCF6;
+  --clay:#D9694F;--clay-dark:#B8503A;--clay-pale:#FBE6DE;
+  --teal:#3E7C74;--teal-pale:#E3EFEC;
+  --gold:#D9A23B;--gold-pale:#FBF0DA;
+  --ink:#2E2620;--ink-muted:#6B5F52;--ink-light:#A6998A;
+  --line:#E3D7C4;
+  --radius:14px;
+}
+body{
+  font-family:'Karla',system-ui,sans-serif;
+  background:var(--board);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(217,105,79,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(62,124,116,0.05) 0%, transparent 40%);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+}
+h1,h2,h3{font-family:'Fredoka',sans-serif;font-weight:600;}
+
+/* ── NAV ──────────────────────────────────────────────────── */
+nav{
+  background:var(--card);
+  border-bottom:2px solid var(--line);
+  padding:16px 24px;
+  position:sticky;top:0;z-index:60;
+}
+nav .wrap{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .pin-dot{width:12px;height:12px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 3px var(--clay-pale);}
+.brand h1{font-size:22px;color:var(--ink);}
+.nav-links{display:flex;gap:8px;}
+.nav-btn{
+  background:none;border:1.5px solid transparent;
+  padding:8px 16px;border-radius:20px;
+  font-family:'Karla',sans-serif;font-size:14px;font-weight:700;
+  color:var(--ink-muted);cursor:pointer;transition:all 0.2s;
+}
+.nav-btn:hover{background:var(--clay-pale);color:var(--clay-dark);}
+.nav-btn.active{background:var(--clay);color:#fff;}
+
+main{max-width:1080px;margin:0 auto;padding:28px 24px 80px;}
+section{display:none;}
+section.active{display:block;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.page-head{margin-bottom:24px;}
+.page-head h2{font-size:26px;color:var(--ink);}
+.page-head p{color:var(--ink-muted);font-size:14px;margin-top:4px;}
+
+/* ── BROWSE: toolbar ─────────────────────────────────────── */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.toolbar select{
+  padding:9px 14px;border-radius:20px;
+  border:1.5px solid var(--line);background:var(--card);
+  font-family:'Karla',sans-serif;font-size:13px;font-weight:700;color:var(--ink-muted);
+  cursor:pointer;outline:none;
+}
+.toolbar select:focus{border-color:var(--clay);}
+.avail-chip{
+  padding:9px 16px;border-radius:20px;
+  border:1.5px solid var(--line);background:var(--card);
+  font-family:'Karla',sans-serif;font-size:13px;font-weight:700;color:var(--ink-muted);
+  cursor:pointer;transition:all 0.2s;
+}
+.avail-chip.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+/* ── SKILL CARDS (signature: pinned index cards) ─────────── */
+.board{display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:18px;}
+.skill-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  position:relative;
+  box-shadow:0 3px 0 rgba(46,38,32,0.04), 0 6px 16px rgba(46,38,32,0.06);
+  transition:transform 0.15s, box-shadow 0.15s;
+}
+.skill-card:hover{transform:translateY(-3px);box-shadow:0 3px 0 rgba(46,38,32,0.05), 0 10px 22px rgba(46,38,32,0.10);}
+.skill-card::before{
+  content:'';position:absolute;top:-7px;left:24px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--clay);box-shadow:0 2px 4px rgba(0,0,0,0.15);
+}
+.skill-card.unavailable::before{background:var(--ink-light);}
+.skill-card.unavailable{opacity:0.65;}
+
+.skill-category{
+  display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:0.5px;
+  text-transform:uppercase;color:var(--teal);background:var(--teal-pale);
+  padding:3px 10px;border-radius:10px;margin-bottom:10px;
+}
+.skill-title{font-family:'Fredoka',sans-serif;font-size:18px;color:var(--ink);margin-bottom:6px;}
+.skill-desc{font-size:13.5px;color:var(--ink-muted);margin-bottom:14px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.skill-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.skill-provider{font-size:12px;color:var(--ink-light);}
+.skill-provider strong{color:var(--ink-muted);}
+.avail-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;}
+.avail-tag.yes{background:var(--gold-pale);color:#9C7424;}
+.avail-tag.no{background:#EFEAE2;color:var(--ink-light);}
+
+.card-actions{display:flex;gap:8px;margin-top:14px;}
+.btn{
+  border:none;border-radius:10px;padding:9px 16px;
+  font-family:'Karla',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:opacity 0.2s, transform 0.1s;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--clay);color:#fff;}
+.btn-primary:hover{opacity:0.9;}
+.btn-secondary{background:var(--teal-pale);color:var(--teal);}
+.btn-secondary:hover{opacity:0.85;}
+.btn-ghost{background:none;border:1.5px solid var(--line);color:var(--ink-muted);}
+.btn-ghost:hover{border-color:var(--clay);color:var(--clay-dark);}
+.btn-block{width:100%;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--ink-light);grid-column:1/-1;}
+.empty-state .icon{font-size:36px;margin-bottom:10px;}
+
+/* ── POST FORM ────────────────────────────────────────────── */
+.form-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:28px;
+  max-width:560px;
+  box-shadow:0 6px 20px rgba(46,38,32,0.06);
+}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;}
+.field input, .field select, .field textarea{
+  width:100%;padding:11px 14px;
+  border:1.5px solid var(--line);border-radius:8px;
+  font-family:'Karla',sans-serif;font-size:14px;color:var(--ink);
+  background:#fff;outline:none;transition:border-color 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--clay);}
+.field textarea{resize:vertical;min-height:90px;}
+.field-row{display:flex;gap:12px;}
+.field-row .field{flex:1;}
+#postError, #postSuccess{font-size:13px;margin-top:4px;min-height:18px;}
+#postError{color:var(--clay-dark);}
+#postSuccess{color:var(--teal);font-weight:700;}
+
+/* ── MODAL (contact provider) ─────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(46,38,32,0.35);
+  display:none;align-items:center;justify-content:center;
+  z-index:200;padding:20px;backdrop-filter:blur(3px);
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:var(--card);border-radius:var(--radius);
+  padding:28px;max-width:440px;width:100%;
+  box-shadow:0 16px 40px rgba(46,38,32,0.2);
+  max-height:85vh;overflow-y:auto;
+}
+.modal-box h3{font-size:19px;margin-bottom:4px;}
+.modal-box .modal-sub{font-size:13px;color:var(--ink-muted);margin-bottom:18px;}
+.modal-close{float:right;background:none;border:none;font-size:18px;color:var(--ink-light);cursor:pointer;}
+
+.messages-list{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;}
+.message-item{background:var(--board);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.message-item .m-from{font-size:12.5px;font-weight:700;color:var(--ink);}
+.message-item .m-contact{font-size:11.5px;color:var(--ink-light);}
+.message-item .m-text{font-size:13px;color:var(--ink-muted);margin-top:4px;}
+
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+@media (max-width:600px){.field-row{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <span class="pin-dot"></span>
+      <h1>Commons</h1>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-page="browse" onclick="showPage('browse')">Browse skills</button>
+      <button class="nav-btn" data-page="post" onclick="showPage('post')">Share a skill</button>
+      <button class="nav-btn" data-page="mine" onclick="showPage('mine')">My listings</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ═══ BROWSE ═══ -->
+  <section id="browse" class="active">
+    <div class="page-head">
+      <h2>What's the community teaching?</h2>
+      <p>Browse skills neighbors are offering — pick one and send a message to get started.</p>
+    </div>
+
+    <div class="toolbar">
+      <select id="categoryFilter" onchange="renderSkills()">
+        <option value="all">All categories</option>
+      </select>
+      <button class="avail-chip active" id="availOnlyBtn" onclick="toggleAvailOnly()">Available now</button>
+    </div>
+
+    <div class="board" id="skillsBoard">
+      <div class="empty-state"><div class="icon">📌</div><p>Loading skills…</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ POST A SKILL ═══ -->
+  <section id="post">
+    <div class="page-head">
+      <h2>Share something you can teach</h2>
+      <p>Post a skill, craft, or lesson you're willing to share with your community.</p>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label for="titleInput">Skill title</label>
+        <input type="text" id="titleInput" placeholder="e.g. Beginner guitar lessons">
+      </div>
+      <div class="field">
+        <label for="categoryInput">Category</label>
+        <select id="categoryInput"></select>
+      </div>
+      <div class="field">
+        <label for="descInput">Description</label>
+        <textarea id="descInput" placeholder="What will you teach? Any experience required? How long are sessions?"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="nameInput">Your name</label>
+          <input type="text" id="nameInput" placeholder="Jordan Lee">
+        </div>
+        <div class="field">
+          <label for="contactInput">Contact info</label>
+          <input type="text" id="contactInput" placeholder="email or phone">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="postSkill()">Post this skill</button>
+      <div id="postError"></div>
+      <div id="postSuccess"></div>
+    </div>
+  </section>
+
+  <!-- ═══ MY LISTINGS ═══ -->
+  <section id="mine">
+    <div class="page-head">
+      <h2>My listings</h2>
+      <p>Find your posted skills by the name you used. Toggle availability or check your messages.</p>
+    </div>
+
+    <div class="form-card" style="margin-bottom:24px;">
+      <div class="field-row" style="align-items:flex-end;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="myNameInput">Your name (as posted)</label>
+          <input type="text" id="myNameInput" placeholder="Jordan Lee">
+        </div>
+        <button class="btn btn-secondary" style="margin-bottom:1px;" onclick="findMyListings()">Find my listings</button>
+      </div>
+    </div>
+
+    <div class="board" id="myBoard"></div>
+  </section>
+</main>
+
+<!-- ═══ CONTACT MODAL ═══ -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('contactModal')">✕</button>
+    <h3 id="modalSkillTitle"></h3>
+    <p class="modal-sub" id="modalSkillProvider"></p>
+
+    <div class="field">
+      <label for="msgName">Your name</label>
+      <input type="text" id="msgName" placeholder="Your name">
+    </div>
+    <div class="field">
+      <label for="msgContact">Your contact info</label>
+      <input type="text" id="msgContact" placeholder="email or phone">
+    </div>
+    <div class="field">
+      <label for="msgText">Message</label>
+      <textarea id="msgText" placeholder="Hi! I'd love to learn more about..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="sendMessage()">Send message</button>
+    <div id="msgError" style="color:var(--clay-dark);font-size:13px;margin-top:6px;"></div>
+    <div id="msgSuccess" style="color:var(--teal);font-weight:700;font-size:13px;margin-top:6px;"></div>
+  </div>
+</div>
+
+<!-- ═══ MESSAGES MODAL (for provider viewing their inbox) ═══ -->
+<div class="modal-overlay" id="inboxModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('inboxModal')">✕</button>
+    <h3 id="inboxSkillTitle"></h3>
+    <p class="modal-sub">Messages from interested learners</p>
+    <div class="messages-list" id="inboxMessages"></div>
+  </div>
+</div>
+
+<script>
+const API = '/api/skills';
+let categories = [];
+let skills = [];
+let currentSkillIdForContact = null;
+let availOnly = true;
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+async function init() {
+  await loadCategories();
+  await loadSkills();
+}
+
+async function loadCategories() {
+  const res = await fetch('/api/categories');
+  categories = await res.json();
+  const filterSel = document.getElementById('categoryFilter');
+  const postSel = document.getElementById('categoryInput');
+  categories.forEach(c => {
+    filterSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
+    postSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
+  });
+}
+
+async function loadSkills() {
+  try {
+    const res = await fetch(API);
+    skills = await res.json();
+    renderSkills();
+  } catch (err) {
+    document.getElementById('skillsBoard').innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><p>Could not reach the server. Is it running?</p></div>`;
+  }
+}
+
+function renderSkills() {
+  const board = document.getElementById('skillsBoard');
+  const category = document.getElementById('categoryFilter').value;
+
+  let filtered = skills.filter(s => {
+    const matchesCategory = category === 'all' || s.category === category;
+    const matchesAvail = !availOnly || s.available === 1;
+    return matchesCategory && matchesAvail;
+  });
+
+  if (!filtered.length) {
+    board.innerHTML = `<div class="empty-state"><div class="icon">📌</div><p>No skills posted here yet. Be the first to share one!</p></div>`;
+    return;
+  }
+
+  board.innerHTML = filtered.map(s => skillCardHtml(s, false)).join('');
+}
+
+function skillCardHtml(s, isMine) {
+  return `
+    <div class="skill-card ${s.available ? '' : 'unavailable'}">
+      <span class="skill-category">${escHtml(s.category)}</span>
+      <div class="skill-title">${escHtml(s.title)}</div>
+      <div class="skill-desc">${escHtml(s.description)}</div>
+      <div class="skill-footer">
+        <span class="skill-provider">by <strong>${escHtml(s.provider_name)}</strong></span>
+        <span class="avail-tag ${s.available ? 'yes' : 'no'}">${s.available ? 'Available' : 'Unavailable'}</span>
+      </div>
+      <div class="card-actions">
+        ${isMine
+          ? `<button class="btn btn-secondary" onclick="viewInbox(${s.id})">Messages</button>
+             <button class="btn btn-ghost" onclick="toggleAvailability(${s.id}, ${s.available ? 0 : 1})">
+               Mark ${s.available ? 'unavailable' : 'available'}
+             </button>`
+          : `<button class="btn btn-primary btn-block" onclick="openContactModal(${s.id})">Contact provider</button>`
+        }
+      </div>
+    </div>`;
+}
+
+function escHtml(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function toggleAvailOnly() {
+  availOnly = !availOnly;
+  document.getElementById('availOnlyBtn').classList.toggle('active', availOnly);
+  renderSkills();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`.nav-btn[data-page="${id}"]`).classList.add('active');
+}
+
+// ── POST A SKILL ──────────────────────────────────────────────────────────
+async function postSkill() {
+  const title = document.getElementById('titleInput').value.trim();
+  const category = document.getElementById('categoryInput').value;
+  const description = document.getElementById('descInput').value.trim();
+  const provider_name = document.getElementById('nameInput').value.trim();
+  const provider_contact = document.getElementById('contactInput').value.trim();
+  const errEl = document.getElementById('postError');
+  const okEl = document.getElementById('postSuccess');
+  errEl.textContent = ''; okEl.textContent = '';
+
+  if (!title || !category || !description || !provider_name || !provider_contact) {
+    errEl.textContent = 'Please fill in every field before posting.';
+    return;
+  }
+
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, category, description, provider_name, provider_contact })
+    });
+    if (!res.ok) throw new Error('Failed to post skill');
+
+    ['titleInput', 'descInput', 'nameInput', 'contactInput'].forEach(id => document.getElementById(id).value = '');
+    okEl.textContent = 'Posted! Find it under "Browse skills" or "My listings".';
+    await loadSkills();
+  } catch (err) {
+    errEl.textContent = 'Something went wrong posting your skill. Please try again.';
+  }
+}
+
+// ── MY LISTINGS ───────────────────────────────────────────────────────────
+async function findMyListings() {
+  const name = document.getElementById('myNameInput').value.trim().toLowerCase();
+  const board = document.getElementById('myBoard');
+  if (!name) {
+    board.innerHTML = `<div class="empty-state"><p>Enter the name you used when posting.</p></div>`;
+    return;
+  }
+  await loadSkills();
+  const mine = skills.filter(s => s.provider_name.trim().toLowerCase() === name);
+  if (!mine.length) {
+    board.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>No listings found for that name.</p></div>`;
+    return;
+  }
+  board.innerHTML = mine.map(s => skillCardHtml(s, true)).join('');
+}
+
+async function toggleAvailability(id, newValue) {
+  try {
+    await fetch(`${API}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ available: newValue })
+    });
+    await findMyListings();
+  } catch (err) {
+    console.error('Failed to update availability', err);
+  }
+}
+
+// ── CONTACT MODAL ─────────────────────────────────────────────────────────
+function openContactModal(skillId) {
+  currentSkillIdForContact = skillId;
+  const skill = skills.find(s => s.id === skillId);
+  document.getElementById('modalSkillTitle').textContent = skill.title;
+  document.getElementById('modalSkillProvider').textContent = `Offered by ${skill.provider_name}`;
+  document.getElementById('msgName').value = '';
+  document.getElementById('msgContact').value = '';
+  document.getElementById('msgText').value = '';
+  document.getElementById('msgError').textContent = '';
+  document.getElementById('msgSuccess').textContent = '';
+  document.getElementById('contactModal').classList.add('open');
+}
+
+async function sendMessage() {
+  const sender_name = document.getElementById('msgName').value.trim();
+  const sender_contact = document.getElementById('msgContact').value.trim();
+  const message = document.getElementById('msgText').value.trim();
+  const errEl = document.getElementById('msgError');
+  const okEl = document.getElementById('msgSuccess');
+  errEl.textContent = ''; okEl.textContent = '';
+
+  if (!sender_name || !sender_contact || !message) {
+    errEl.textContent = 'Please fill in your name, contact info, and a message.';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/${currentSkillIdForContact}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sender_name, sender_contact, message })
+    });
+    if (!res.ok) throw new Error('Failed to send message');
+    okEl.textContent = 'Message sent! The provider will see it in their listing.';
+    setTimeout(() => closeModal('contactModal'), 1400);
+  } catch (err) {
+    errEl.textContent = 'Something went wrong sending your message. Please try again.';
+  }
+}
+
+// ── INBOX MODAL ───────────────────────────────────────────────────────────
+async function viewInbox(skillId) {
+  try {
+    const res = await fetch(`${API}/${skillId}`);
+    const skill = await res.json();
+    document.getElementById('inboxSkillTitle').textContent = skill.title;
+    const list = document.getElementById('inboxMessages');
+    if (!skill.messages.length) {
+      list.innerHTML = `<p style="color:var(--ink-light);font-size:13px;">No messages yet.</p>`;
+    } else {
+      list.innerHTML = skill.messages.map(m => `
+        <div class="message-item">
+          <div class="m-from">${escHtml(m.sender_name)}</div>
+          <div class="m-contact">${escHtml(m.sender_contact)}</div>
+          <div class="m-text">${escHtml(m.message)}</div>
+        </div>`).join('');
+    }
+    document.getElementById('inboxModal').classList.add('open');
+  } catch (err) {
+    console.error('Failed to load messages', err);
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+init();
+</script>
+</body>
+</html>
